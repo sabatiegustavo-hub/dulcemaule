@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Dulce Maule</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2C1810">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dulce Maule">
+<meta name="description" content="Sistema de gestión para repostería artesanal">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+/* ── TOKENS ─────────────────────────────────────────── */
+:root {
+  --cafe:      #2C1810;
+  --caramelo:  #B5651D;
+  --dorado:    #C8952A;
+  --crema:     #FDF8F2;
+  --claro:     #F5EDE0;
+  --rosa:      #F9E8D8;
+  --blanco:    #FFFFFF;
+  --texto:     #1A0F08;
+  --suave:     #7A5C44;
+  --borde:     #E8D5C0;
+  --verde:     #2E7D32;
+  --verde-bg:  #E8F5E9;
+  --rojo:      #C62828;
+  --rojo-bg:   #FFEBEE;
+  --amarillo:  #F57F17;
+  --am-bg:     #FFFDE7;
+  --sombra:    0 2px 12px rgba(44,24,16,0.10);
+  --sombra-lg: 0 8px 32px rgba(44,24,16,0.15);
+  --r:         14px;
+  --r-sm:      8px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--crema);
+  color: var(--texto);
+  min-height: 100vh;
+  padding-bottom: 80px;
+  font-size: 15px;
+}
+
+/* ── TOPBAR ─────────────────────────────────────────── */
+.topbar {
+  background: var(--cafe);
+  color: var(--crema);
+  padding: 16px 20px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top:0; z-index:100;
+  box-shadow: var(--sombra-lg);
+}
+.topbar-logo { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+.topbar-logo span { color: var(--dorado); }
+.topbar-fecha { font-size: 12px; color: rgba(253,248,242,0.55); }
+
+/* ── NAV BOTTOM ─────────────────────────────────────── */
+.nav {
+  position: fixed; bottom:0; left:0; right:0;
+  background: var(--cafe);
+  display: flex;
+  z-index: 100;
+  box-shadow: 0 -2px 16px rgba(44,24,16,0.18);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-btn {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 10px 4px 8px;
+  border: none; background: transparent;
+  color: rgba(253,248,242,0.45);
+  cursor: pointer; transition: color .2s;
+  font-size: 10px; gap: 3px;
+  font-family: inherit;
+}
+.nav-btn.active { color: var(--dorado); }
+.nav-btn svg { width:22px; height:22px; stroke-width:1.8; }
+.nav-btn span { font-weight: 500; }
+
+/* ── PAGES ──────────────────────────────────────────── */
+.page { display:none; padding: 16px; }
+.page.active { display:block; }
+
+/* ── CARDS ──────────────────────────────────────────── */
+.card {
+  background: var(--blanco);
+  border-radius: var(--r);
+  box-shadow: var(--sombra);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.card-header {
+  background: var(--cafe);
+  color: var(--crema);
+  padding: 12px 16px;
+  font-weight: 600; font-size: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-body { padding: 16px; }
+
+/* ── KPI GRID ───────────────────────────────────────── */
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.kpi {
+  background: var(--blanco);
+  border-radius: var(--r);
+  padding: 14px;
+  box-shadow: var(--sombra);
+  border-left: 4px solid var(--caramelo);
+}
+.kpi.verde  { border-color: var(--verde); }
+.kpi.dorado { border-color: var(--dorado); }
+.kpi.cafe   { border-color: var(--cafe); }
+.kpi-label  { font-size: 11px; color: var(--suave); font-weight:500; margin-bottom:4px; text-transform:uppercase; letter-spacing:.5px; }
+.kpi-valor  { font-size: 22px; font-weight:700; color: var(--cafe); line-height:1; }
+.kpi-sub    { font-size: 11px; color: var(--suave); margin-top:3px; }
+
+/* ── SECTION TITLE ──────────────────────────────────── */
+.section-title {
+  font-size: 13px; font-weight:700; color: var(--suave);
+  text-transform: uppercase; letter-spacing:.8px;
+  margin: 18px 0 10px;
+}
+
+/* ── RECIPE CARD ────────────────────────────────────── */
+.recipe-card {
+  background: var(--blanco);
+  border-radius: var(--r);
+  box-shadow: var(--sombra);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.recipe-header {
+  padding: 14px 16px;
+  background: var(--rosa);
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer;
+}
+.recipe-name { font-weight:600; font-size: 15px; color: var(--cafe); }
+.recipe-porciones { font-size: 12px; color: var(--suave); }
+.recipe-margen {
+  font-size: 13px; font-weight:700;
+  padding: 3px 10px; border-radius: 20px;
+}
+.margen-ok   { background: var(--verde-bg); color: var(--verde); }
+.margen-warn { background: var(--am-bg); color: var(--amarillo); }
+.margen-bad  { background: var(--rojo-bg); color: var(--rojo); }
+.recipe-body { padding: 0 16px; max-height:0; overflow:hidden; transition: max-height .35s ease, padding .3s; }
+.recipe-body.open { max-height: 1200px; padding: 14px 16px; }
+
+.ing-table { width:100%; border-collapse:collapse; font-size:13px; margin-bottom:12px; }
+.ing-table th { text-align:left; color:var(--suave); font-weight:600; padding:4px 6px 8px; border-bottom:2px solid var(--borde); font-size:11px; text-transform:uppercase; }
+.ing-table td { padding:7px 6px; border-bottom:1px solid var(--claro); }
+.ing-table tr:last-child td { border-bottom:none; }
+.td-right { text-align:right; font-weight:500; }
+
+.costo-box {
+  background: var(--claro);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  margin-top: 4px;
+}
+.costo-row {
+  display:flex; justify-content:space-between;
+  font-size:13px; padding:4px 0;
+  border-bottom:1px solid var(--borde);
+  color: var(--suave);
+}
+.costo-row:last-child { border-bottom:none; }
+.costo-row.total {
+  font-weight:700; color: var(--cafe);
+  font-size:15px; padding-top:8px; margin-top:4px;
+}
+.costo-row.precio { color: var(--verde); font-weight:600; }
+.costo-row.margen-row { color: var(--caramelo); font-weight:600; }
+
+/* ── FORM ───────────────────────────────────────────── */
+.form-group { margin-bottom: 14px; }
+.form-group label { display:block; font-size:12px; font-weight:600; color:var(--suave); margin-bottom:5px; text-transform:uppercase; letter-spacing:.4px; }
+.form-group input, .form-group select, .form-group textarea {
+  width:100%; padding:11px 14px;
+  border:1.5px solid var(--borde);
+  border-radius: var(--r-sm);
+  font-size:15px; font-family:inherit;
+  background: var(--blanco);
+  color: var(--texto);
+  transition: border-color .2s;
+  -webkit-appearance: none;
+}
+.form-group input:focus, .form-group select:focus {
+  outline:none; border-color: var(--caramelo);
+}
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.form-row-3 { display:grid; grid-template-columns:2fr 1fr 1fr; gap:8px; }
+
+/* ── BUTTONS ─────────────────────────────────────────── */
+.btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  padding:12px 20px; border-radius: var(--r-sm);
+  font-size:14px; font-weight:600; font-family:inherit;
+  border:none; cursor:pointer; transition: all .2s;
+  width:100%;
+}
+.btn-primary { background: var(--caramelo); color:var(--blanco); }
+.btn-primary:active { background: var(--cafe); }
+.btn-secondary { background: var(--claro); color: var(--cafe); }
+.btn-danger { background: var(--rojo-bg); color: var(--rojo); }
+.btn-sm { padding:7px 12px; font-size:13px; width:auto; }
+.btn-fab {
+  position:fixed; bottom:90px; right:20px;
+  width:52px; height:52px; border-radius:50%;
+  background: var(--caramelo); color:var(--blanco);
+  border:none; font-size:26px; cursor:pointer;
+  box-shadow: var(--sombra-lg); z-index:99;
+  display:flex; align-items:center; justify-content:center;
+  transition: transform .2s;
+}
+.btn-fab:active { transform: scale(0.92); }
+
+/* ── LISTA ITEMS ─────────────────────────────────────── */
+.list-item {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:13px 16px;
+  border-bottom:1px solid var(--claro);
+  background: var(--blanco);
+}
+.list-item:last-child { border-bottom:none; }
+.list-item:first-child { border-radius: var(--r) var(--r) 0 0; }
+.item-info { flex:1; }
+.item-title { font-weight:600; font-size:14px; }
+.item-sub   { font-size:12px; color:var(--suave); margin-top:2px; }
+.item-right { text-align:right; }
+.item-monto { font-weight:700; font-size:15px; color:var(--cafe); }
+.item-monto.gasto { color:var(--rojo); }
+.item-fecha { font-size:11px; color:var(--suave); margin-top:2px; }
+
+/* ── BADGE ──────────────────────────────────────────── */
+.badge {
+  display:inline-block; padding:3px 10px;
+  border-radius:20px; font-size:11px; font-weight:600;
+}
+.badge-pendiente   { background:var(--am-bg);    color:var(--amarillo); }
+.badge-preparacion { background:#E3F2FD;         color:#1565C0; }
+.badge-listo       { background:var(--verde-bg); color:var(--verde); }
+.badge-entregado   { background:var(--claro);    color:var(--suave); }
+.badge-cancelado   { background:var(--rojo-bg);  color:var(--rojo); }
+
+/* ── MODAL ──────────────────────────────────────────── */
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(26,15,8,0.55); z-index:200;
+  align-items:flex-end; justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--blanco);
+  border-radius: var(--r) var(--r) 0 0;
+  padding:20px 20px 32px;
+  width:100%; max-height:90vh;
+  overflow-y:auto;
+  animation: slideUp .3s ease;
+}
+@keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+.modal-handle { width:40px; height:4px; background:var(--borde); border-radius:2px; margin:0 auto 16px; }
+.modal-title { font-size:17px; font-weight:700; color:var(--cafe); margin-bottom:18px; }
+
+/* ── TOAST ──────────────────────────────────────────── */
+.toast {
+  position:fixed; top:70px; left:16px; right:16px;
+  background:var(--cafe); color:var(--crema);
+  padding:13px 16px; border-radius:var(--r-sm);
+  font-size:14px; font-weight:500;
+  z-index:300; display:none;
+  animation: fadeInDown .3s ease;
+  box-shadow: var(--sombra-lg);
+}
+.toast.show { display:block; }
+@keyframes fadeInDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── EMPTY STATE ─────────────────────────────────────── */
+.empty {
+  text-align:center; padding:40px 20px;
+  color:var(--suave);
+}
+.empty-icon { font-size:48px; margin-bottom:12px; }
+.empty p { font-size:14px; line-height:1.6; }
+
+/* ── PROGRESS BAR ────────────────────────────────────── */
+.progress-bar { background:var(--claro); border-radius:6px; height:8px; overflow:hidden; margin-top:6px; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--caramelo),var(--dorado)); border-radius:6px; transition:width .5s ease; }
+
+/* ── CHART simple bars ───────────────────────────────── */
+.chart-bars { display:flex; align-items:flex-end; gap:10px; height:90px; padding:0 4px; }
+.bar-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.bar-fill { width:100%; background:linear-gradient(180deg,var(--dorado),var(--caramelo)); border-radius:4px 4px 0 0; min-height:4px; transition:height .5s ease; }
+.bar-label { font-size:10px; color:var(--suave); text-align:center; }
+
+/* ── MISC ────────────────────────────────────────────── */
+.divider { height:1px; background:var(--borde); margin:14px 0; }
+.tag { display:inline-block; background:var(--rosa); color:var(--caramelo); font-size:11px; font-weight:600; padding:2px 8px; border-radius:20px; }
+.alert { padding:12px 14px; border-radius:var(--r-sm); font-size:13px; margin-bottom:12px; }
+.alert-warn { background:var(--am-bg); color:var(--amarillo); border-left:3px solid var(--amarillo); }
+.alert-ok   { background:var(--verde-bg); color:var(--verde); border-left:3px solid var(--verde); }
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; }
+
+/* ── TOGGLE NAV ACTIVE ───────────────────────────────── */
+.nav-indicator { width:4px; height:4px; border-radius:50%; background:var(--dorado); margin:0 auto; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div>
+    <div class="topbar-logo">Dulce <span>Maule</span></div>
+    <div class="topbar-fecha" id="fecha-hoy"></div>
+  </div>
+  <div style="font-size:22px">🎂</div>
+  <button id="btn-instalar" onclick="instalarApp()"
+    style="display:none;align-items:center;gap:5px;background:var(--dorado);color:var(--cafe);
+    border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;
+    cursor:pointer;font-family:inherit">
+    📲 Instalar
+  </button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+<div id="save-indicator" style="position:fixed;top:14px;right:64px;font-size:10px;color:rgba(253,248,242,0.5);z-index:101;display:none;">💾 Guardando…</div>
+
+<!-- ══════════════ PAGES ══════════════ -->
+
+<!-- 1. DASHBOARD -->
+<div class="page active" id="page-dashboard">
+
+  <div class="kpi-grid" style="margin-top:4px">
+    <div class="kpi cafe">
+      <div class="kpi-label">Ventas del mes</div>
+      <div class="kpi-valor" id="kpi-ventas">$0</div>
+      <div class="kpi-sub" id="kpi-pedidos-mes">0 pedidos</div>
+    </div>
+    <div class="kpi verde">
+      <div class="kpi-label">Utilidad</div>
+      <div class="kpi-valor" id="kpi-utilidad">$0</div>
+      <div class="kpi-sub" id="kpi-margen-mes">0% margen</div>
+    </div>
+    <div class="kpi dorado">
+      <div class="kpi-label">Gastos del mes</div>
+      <div class="kpi-valor" id="kpi-gastos">$0</div>
+      <div class="kpi-sub">Total registrado</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Pendientes</div>
+      <div class="kpi-valor" id="kpi-pendientes">0</div>
+      <div class="kpi-sub">pedidos por entregar</div>
+    </div>
+  </div>
+
+  <!-- Meta mensual -->
+  <div class="card">
+    <div class="card-header">🎯 Meta mensual</div>
+    <div class="card-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:13px;color:var(--suave)">Avance</span>
+        <span style="font-size:13px;font-weight:700;color:var(--cafe)" id="meta-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="meta-bar" style="width:0%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--suave)">
+        <span id="meta-actual">$0 logrado</span>
+        <span id="meta-objetivo">Meta: <span id="meta-val">$150.000</span></span>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+        <input type="number" id="meta-input" placeholder="Ingresar meta ($)" style="flex:1;padding:9px 12px;border:1.5px solid var(--borde);border-radius:8px;font-size:14px;font-family:inherit;">
+        <button class="btn btn-primary btn-sm" onclick="setMeta()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resumen recetas -->
+  <div class="section-title">Rentabilidad de recetas</div>
+  <div class="card">
+    <div class="card-body" style="padding:8px 0 0">
+      <div id="dash-recetas-list"></div>
+    </div>
+  </div>
+
+  <!-- Últimas ventas -->
+  <div class="section-title">Últimas ventas</div>
+  <div id="dash-ventas-list">
+    <div class="empty"><div class="empty-icon">💵</div><p>Aún no hay ventas registradas este mes.</p></div>
+  </div>
+
+</div>
+
+<!-- 2. RECETAS -->
+<div class="page" id="page-recetas">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px">
+    <div class="section-title" style="margin:0">Mis Recetas</div>
+    <button class="btn btn-primary btn-sm" onclick="abrirModalReceta()">+ Nueva</button>
+  </div>
+
+  <!-- Config costos -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-header">⚙️ Parámetros de costo</div>
+    <div class="card-body">
+      <div class="form-row">
+        <div class="form-group" style="margin:0">
+          <label>Valor hora ($)</label>
+          <input type="number" id="cfg-hora" value="5000" onchange="guardarConfig()">
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Margen objetivo (%)</label>
+          <input type="number" id="cfg-margen" value="60" onchange="guardarConfig()">
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:10px 0 0">
+        <label>Costo energía por hora ($)</label>
+        <input type="number" id="cfg-energia" value="500" onchange="guardarConfig()">
+      </div>
+    </div>
+  </div>
+
+  <div id="recetas-list"></div>
+
+  <div class="empty" id="recetas-empty" style="display:none">
+    <div class="empty-icon">📖</div>
+    <p>Aún no tienes recetas.<br>Toca "+ Nueva" para crear la primera.</p>
+  </div>
+</div>
+
+<!-- 3. VENTAS -->
+<div class="page" id="page-ventas">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px">
+    <div class="section-title" style="margin:0">Ventas</div>
+    <button class="btn btn-primary btn-sm" onclick="abrirModalVenta()">+ Registrar</button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi cafe">
+      <div class="kpi-label">Total mes</div>
+      <div class="kpi-valor" id="v-total-mes">$0</div>
+    </div>
+    <div class="kpi verde">
+      <div class="kpi-label">N° ventas</div>
+      <div class="kpi-valor" id="v-count-mes">0</div>
+    </div>
+  </div>
+
+  <div id="ventas-list">
+    <div class="empty"><div class="empty-icon">💵</div><p>Sin ventas registradas.<br>¡Registra tu primera venta!</p></div>
+  </div>
+</div>
+
+<!-- 4. GASTOS -->
+<div class="page" id="page-gastos">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px">
+    <div class="section-title" style="margin:0">Gastos</div>
+    <button class="btn btn-primary btn-sm" onclick="abrirModalGasto()">+ Registrar</button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi" style="border-color:var(--rojo)">
+      <div class="kpi-label">Total mes</div>
+      <div class="kpi-valor" id="g-total-mes">$0</div>
+    </div>
+    <div class="kpi dorado">
+      <div class="kpi-label">N° registros</div>
+      <div class="kpi-valor" id="g-count-mes">0</div>
+    </div>
+  </div>
+
+  <!-- Desglose categorías -->
+  <div class="card">
+    <div class="card-header">📊 Por categoría</div>
+    <div class="card-body" style="padding:8px 0 0">
+      <div id="gastos-cats"></div>
+    </div>
+  </div>
+
+  <div id="gastos-list">
+    <div class="empty"><div class="empty-icon">🛒</div><p>Sin gastos registrados.<br>Anota tus compras para ver la utilidad real.</p></div>
+  </div>
+</div>
+
+<!-- 5. PEDIDOS -->
+<div class="page" id="page-pedidos">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px">
+    <div class="section-title" style="margin:0">Pedidos</div>
+    <button class="btn btn-primary btn-sm" onclick="abrirModalPedido()">+ Nuevo</button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Pendientes</div>
+      <div class="kpi-valor" id="p-pendientes">0</div>
+    </div>
+    <div class="kpi cafe">
+      <div class="kpi-label">Por cobrar ($)</div>
+      <div class="kpi-valor" id="p-por-cobrar">$0</div>
+    </div>
+  </div>
+
+  <div id="pedidos-list">
+    <div class="empty"><div class="empty-icon">📋</div><p>Sin pedidos registrados.<br>¡Toca "+ Nuevo" para anotarlo!</p></div>
+  </div>
+</div>
+
+<!-- 6. INGREDIENTES -->
+<div class="page" id="page-ingredientes">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px">
+    <div class="section-title" style="margin:0">Ingredientes</div>
+    <button class="btn btn-primary btn-sm" onclick="abrirModalIngrediente()">+ Agregar</button>
+  </div>
+  <div id="ing-list">
+    <div class="empty"><div class="empty-icon">🥚</div><p>Agrega tus ingredientes con sus precios.</p></div>
+  </div>
+</div>
+
+<!-- ══════════ NAV ══════════ -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="navTo('dashboard',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Inicio</span>
+  </button>
+  <button class="nav-btn" onclick="navTo('recetas',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    <span>Recetas</span>
+  </button>
+  <button class="nav-btn" onclick="navTo('ventas',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    <span>Ventas</span>
+  </button>
+  <button class="nav-btn" onclick="navTo('gastos',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6h13"/><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/></svg>
+    <span>Gastos</span>
+  </button>
+  <button class="nav-btn" onclick="navTo('pedidos',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 12 2 2 4-4"/></svg>
+    <span>Pedidos</span>
+  </button>
+  <button class="nav-btn" onclick="navTo('ingredientes',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6.34 6.34l2.12 2.12M15.54 15.54l2.12 2.12M6.34 17.66l2.12-2.12M15.54 8.46l2.12-2.12"/></svg>
+    <span>Ingredientes</span>
+  </button>
+</nav>
+
+<!-- ══════════ MODALES ══════════ -->
+
+<!-- Modal Receta -->
+<div class="modal-overlay" id="modal-receta">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-receta-titulo">Nueva Receta</div>
+    <div class="form-group"><label>Nombre del producto</label><input id="r-nombre" type="text" placeholder="Ej: Torta de Chocolate"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Porciones / cantidad</label><input id="r-porciones" type="text" placeholder="Ej: 12 personas"></div>
+      <div class="form-group"><label>Tiempo cocina (hrs)</label><input id="r-tiempo" type="number" placeholder="2.5" step="0.5"></div>
+    </div>
+    <div class="form-group"><label>Precio de venta real ($)</label><input id="r-precio" type="number" placeholder="Ej: 25000"></div>
+
+    <div class="section-title" style="margin-top:4px">Ingredientes de la receta</div>
+    <div id="r-ings-list"></div>
+    <button class="btn btn-secondary" style="margin-bottom:14px" onclick="agregarIngReceta()">+ Agregar ingrediente</button>
+
+    <button class="btn btn-primary" onclick="guardarReceta()">Guardar receta</button>
+    <button class="btn btn-secondary" style="margin-top:8px" onclick="cerrarModal('modal-receta')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal Venta -->
+<div class="modal-overlay" id="modal-venta">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Registrar Venta</div>
+    <div class="form-group"><label>Fecha</label><input id="vn-fecha" type="date"></div>
+    <div class="form-group"><label>Cliente</label><input id="vn-cliente" type="text" placeholder="Nombre del cliente"></div>
+    <div class="form-group"><label>Producto vendido</label>
+      <select id="vn-producto">
+        <option value="">Seleccionar...</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Cantidad</label><input id="vn-cantidad" type="number" value="1" min="1"></div>
+      <div class="form-group"><label>Precio unit. ($)</label><input id="vn-precio" type="number" placeholder="0"></div>
+    </div>
+    <div class="form-group"><label>Forma de pago</label>
+      <select id="vn-pago">
+        <option>Efectivo</option><option>Transferencia</option>
+        <option>Débito</option><option>Mercado Pago</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="guardarVenta()">Registrar venta</button>
+    <button class="btn btn-secondary" style="margin-top:8px" onclick="cerrarModal('modal-venta')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal Gasto -->
+<div class="modal-overlay" id="modal-gasto">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Registrar Gasto</div>
+    <div class="form-group"><label>Fecha</label><input id="gs-fecha" type="date"></div>
+    <div class="form-group"><label>Descripción</label><input id="gs-desc" type="text" placeholder="Ej: Harina 5 kg"></div>
+    <div class="form-group"><label>Categoría</label>
+      <select id="gs-cat">
+        <option>Ingredientes</option><option>Herramientas</option>
+        <option>Empaques</option><option>Gas / Energía</option>
+        <option>Publicidad</option><option>Transporte</option><option>Otros</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Monto ($)</label><input id="gs-monto" type="number" placeholder="0"></div>
+    <button class="btn btn-primary" onclick="guardarGasto()">Registrar gasto</button>
+    <button class="btn btn-secondary" style="margin-top:8px" onclick="cerrarModal('modal-gasto')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal Pedido -->
+<div class="modal-overlay" id="modal-pedido">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-pedido-titulo">Nuevo Pedido</div>
+    <div class="form-group"><label>Cliente</label><input id="pd-cliente" type="text" placeholder="Nombre del cliente"></div>
+    <div class="form-group"><label>Teléfono</label><input id="pd-tel" type="tel" placeholder="+56 9 XXXX XXXX"></div>
+    <div class="form-group"><label>Producto / descripción</label><input id="pd-producto" type="text" placeholder="Ej: Torta chocolate 20 personas"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Fecha encargo</label><input id="pd-fecha-enc" type="date"></div>
+      <div class="form-group"><label>Fecha entrega</label><input id="pd-fecha-ent" type="date"></div>
+    </div>
+    <div class="form-group"><label>Monto ($)</label><input id="pd-monto" type="number" placeholder="0"></div>
+    <div class="form-group"><label>Estado</label>
+      <select id="pd-estado">
+        <option>Pendiente</option><option>En preparación</option>
+        <option>Listo</option><option>Entregado</option><option>Cancelado</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="guardarPedido()">Guardar pedido</button>
+    <button class="btn btn-secondary" style="margin-top:8px" onclick="cerrarModal('modal-pedido')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal Ingrediente -->
+<div class="modal-overlay" id="modal-ingrediente">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Agregar Ingrediente</div>
+    <div class="form-group"><label>Nombre</label><input id="ig-nombre" type="text" placeholder="Ej: Harina"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Unidad compra</label>
+        <select id="ig-unidad">
+          <option>Kg</option><option>gr</option><option>Lt</option>
+          <option>ml</option><option>Unidad</option><option>Set</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Cantidad compra</label><input id="ig-cant" type="number" placeholder="1" step="0.1"></div>
+    </div>
+    <div class="form-group"><label>Precio compra ($)</label><input id="ig-precio" type="number" placeholder="0"></div>
+    <div class="form-group" style="background:var(--claro);padding:12px;border-radius:8px">
+      <label>Costo por unidad (calculado)</label>
+      <div style="font-size:18px;font-weight:700;color:var(--cafe)" id="ig-costo-unit">$0</div>
+    </div>
+    <button class="btn btn-primary" onclick="guardarIngrediente()">Guardar ingrediente</button>
+    <button class="btn btn-secondary" style="margin-top:8px" onclick="cerrarModal('modal-ingrediente')">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// ESTADO (en memoria — persiste en la sesión)
+// ══════════════════════════════════════════
+const defaultState = {
+  config: { hora: 5000, margen: 60, energia: 500, meta: 150000 },
+  ingredientes: [
+    { id:1, nombre:"Harina",           unidad:"Kg",     cant:1,   precio:1200 },
+    { id:2, nombre:"Azúcar",           unidad:"Kg",     cant:1,   precio:1300 },
+    { id:3, nombre:"Mantequilla",      unidad:"Kg",     cant:0.5, precio:4800 },
+    { id:4, nombre:"Huevos",           unidad:"Unidad", cant:12,  precio:3200 },
+    { id:5, nombre:"Leche entera",     unidad:"Lt",     cant:1,   precio:1100 },
+    { id:6, nombre:"Chocolate bitter", unidad:"Kg",     cant:0.5, precio:5500 },
+    { id:7, nombre:"Cacao en polvo",   unidad:"Kg",     cant:0.25,precio:2800 },
+    { id:8, nombre:"Polvo de hornear", unidad:"Kg",     cant:0.1, precio:850  },
+    { id:9, nombre:"Vainilla",         unidad:"ml",     cant:100, precio:900  },
+    { id:10,nombre:"Betún/Frosting",   unidad:"Kg",     cant:0.5, precio:4500 },
+    { id:11,nombre:"Azúcar flor",      unidad:"Kg",     cant:1,   precio:1800 },
+  ],
+  recetas: [
+    {
+      id:1, nombre:"Torta de Chocolate", porciones:"12 personas",
+      tiempo:2.5, precio:25000,
+      ings:[
+        {ingId:1,cantidad:250,unidad:"gr"},
+        {ingId:2,cantidad:200,unidad:"gr"},
+        {ingId:3,cantidad:125,unidad:"gr"},
+        {ingId:4,cantidad:3,  unidad:"un"},
+        {ingId:6,cantidad:150,unidad:"gr"},
+        {ingId:7,cantidad:50, unidad:"gr"},
+        {ingId:5,cantidad:120,unidad:"ml"},
+        {ingId:8,cantidad:5,  unidad:"gr"},
+      ]
+    },
+    {
+      id:2, nombre:"Cupcakes", porciones:"12 unidades",
+      tiempo:1.5, precio:12000,
+      ings:[
+        {ingId:1,cantidad:150,unidad:"gr"},
+        {ingId:2,cantidad:120,unidad:"gr"},
+        {ingId:3,cantidad:100,unidad:"gr"},
+        {ingId:4,cantidad:2,  unidad:"un"},
+        {ingId:5,cantidad:80, unidad:"ml"},
+        {ingId:10,cantidad:150,unidad:"gr"},
+      ]
+    },
+    {
+      id:3, nombre:"Brownies", porciones:"9 unidades",
+      tiempo:1.0, precio:9500,
+      ings:[
+        {ingId:3,cantidad:115,unidad:"gr"},
+        {ingId:6,cantidad:170,unidad:"gr"},
+        {ingId:2,cantidad:200,unidad:"gr"},
+        {ingId:4,cantidad:2,  unidad:"un"},
+        {ingId:1,cantidad:65, unidad:"gr"},
+      ]
+    },
+    {
+      id:4, nombre:"Galletas Decoradas", porciones:"12 unidades",
+      tiempo:1.5, precio:0,
+      ings:[
+        {ingId:1,cantidad:280,unidad:"gr"},
+        {ingId:3,cantidad:170,unidad:"gr"},
+        {ingId:11,cantidad:100,unidad:"gr"},
+        {ingId:4,cantidad:1,  unidad:"un"},
+      ]
+    },
+  ],
+  ventas: [
+    { id:1, fecha:"2025-06-15", cliente:"María González", producto:"Torta de Chocolate", cantidad:1, precio:25000, pago:"Transferencia" },
+    { id:2, fecha:"2025-06-15", cliente:"Pedro Soto",     producto:"Cupcakes",           cantidad:2, precio:12000, pago:"Efectivo" },
+    { id:3, fecha:"2025-06-16", cliente:"Empresa ABC",    producto:"Brownies",           cantidad:3, precio:9500,  pago:"Transferencia" },
+  ],
+  gastos: [
+    { id:1, fecha:"2025-06-15", desc:"Harina 5 kg",           cat:"Ingredientes",  monto:6000 },
+    { id:2, fecha:"2025-06-15", desc:"Cajas para tortas x10", cat:"Empaques",      monto:4500 },
+    { id:3, fecha:"2025-06-16", desc:"Gas (1 garrafa)",        cat:"Gas / Energía", monto:7500 },
+    { id:4, fecha:"2025-06-16", desc:"Manga pastelera",        cat:"Herramientas",  monto:8900 },
+  ],
+  pedidos: [
+    { id:1, cliente:"María G.",   tel:"+56 9 1111 2222", producto:"Torta Chocolate 12p", fechaEnc:"2025-06-14", fechaEnt:"2025-06-22", monto:25000, estado:"Pendiente" },
+    { id:2, cliente:"Pedro Soto", tel:"+56 9 3333 4444", producto:"Cupcakes x24",        fechaEnc:"2025-06-15", fechaEnt:"2025-06-25", monto:24000, estado:"En preparación" },
+  ],
+  nextId: { ing:12, rec:5, ven:4, gas:5, ped:3 }
+};
+
+let state = JSON.parse(JSON.stringify(defaultState));
+let editingRecetaId = null;
+let editingPedidoId = null;
+let ingRecetaTemp = [];
+
+// ══════════════════════════════════════════
+// PERSISTENCIA (localStorage — funciona sin internet)
+// ══════════════════════════════════════════
+const STORAGE_KEY = 'dulcemaule:estado';
+
+function guardarEstado() {
+  const ind = document.getElementById('save-indicator');
+  try {
+    if (ind) ind.style.display = 'block';
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (ind) setTimeout(() => { ind.style.display = 'none'; }, 400);
+  } catch (err) {
+    console.error('Error guardando:', err);
+    if (ind) ind.style.display = 'none';
+    toast('⚠️ Almacenamiento lleno. Libera espacio en el navegador.');
+  }
+}
+
+function cargarEstado() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const cargado = JSON.parse(raw);
+      state = {
+        ...JSON.parse(JSON.stringify(defaultState)),
+        ...cargado,
+        config: { ...defaultState.config, ...(cargado.config||{}) },
+        nextId: { ...defaultState.nextId, ...(cargado.nextId||{}) },
+      };
+    } else {
+      // Primera vez: cargar datos de ejemplo
+      state = JSON.parse(JSON.stringify(defaultState));
+      guardarEstado();
+    }
+  } catch (err) {
+    // localStorage no disponible o datos corruptos
+    state = JSON.parse(JSON.stringify(defaultState));
+    try { guardarEstado(); } catch(e) {}
+  }
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const clp = n => '$' + Math.round(n||0).toLocaleString('es-CL');
+const pct = n => (n*100).toFixed(1) + '%';
+
+function mesActual() {
+  return new Date().toISOString().slice(0,7);
+}
+function esMesActual(fecha) {
+  return (fecha||'').slice(0,7) === mesActual();
+}
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function navTo(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  $('page-' + page).classList.add('active');
+  btn.classList.add('active');
+  renderAll();
+}
+
+function abrirModal(id) {
+  $(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function cerrarModal(id) {
+  $(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Cerrar modal tocando overlay
+document.querySelectorAll('.modal-overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if(e.target === ov) cerrarModal(ov.id); });
+});
+
+function costoUnitario(ing) {
+  return ing.cant > 0 ? ing.precio / ing.cant : 0;
+}
+
+function calcularCostoReceta(receta) {
+  let costoIng = 0;
+  receta.ings.forEach(ri => {
+    const ing = state.ingredientes.find(i => i.id === ri.ingId);
+    if (!ing) return;
+    const cu = costoUnitario(ing); // precio por unidad de compra
+    // Convertir cantidad usada según unidades
+    let cantNorm = ri.cantidad;
+    // Si la unidad de compra es Kg y se usa en gr, dividir por 1000
+    if (ing.unidad === 'Kg' && (ri.unidad === 'gr' || ri.unidad === 'g')) cantNorm = ri.cantidad / 1000;
+    if (ing.unidad === 'Lt' && ri.unidad === 'ml') cantNorm = ri.cantidad / 1000;
+    costoIng += cu * cantNorm;
+  });
+  const costoMO  = receta.tiempo * state.config.hora;
+  const costoEn  = receta.tiempo * state.config.energia;
+  const total    = costoIng + costoMO + costoEn;
+  const precioMin= total / (1 - state.config.margen / 100);
+  const util     = receta.precio > 0 ? receta.precio - total : 0;
+  const margen   = receta.precio > 0 ? util / receta.precio : 0;
+  return { costoIng, costoMO, costoEn, total, precioMin, util, margen };
+}
+
+function margenClass(m, obj) {
+  const ok = obj / 100;
+  if (m >= ok)         return 'margen-ok';
+  if (m >= ok * 0.7)   return 'margen-warn';
+  return 'margen-bad';
+}
+
+// ══════════════════════════════════════════
+// RENDER DASHBOARD
+// ══════════════════════════════════════════
+function renderDashboard() {
+  // KPIs
+  const venMes   = state.ventas.filter(v => esMesActual(v.fecha));
+  const gasMes   = state.gastos.filter(g => esMesActual(g.fecha));
+  const totalVen = venMes.reduce((s,v) => s + v.cantidad * v.precio, 0);
+  const totalGas = gasMes.reduce((s,g) => s + g.monto, 0);
+  const utilidad = totalVen - totalGas;
+  const margenN  = totalVen > 0 ? utilidad / totalVen : 0;
+  const pendientes = state.pedidos.filter(p => p.estado === 'Pendiente' || p.estado === 'En preparación').length;
+
+  $('kpi-ventas').textContent    = clp(totalVen);
+  $('kpi-pedidos-mes').textContent = venMes.length + ' pedidos';
+  $('kpi-utilidad').textContent  = clp(utilidad);
+  $('kpi-margen-mes').textContent = pct(margenN) + ' margen';
+  $('kpi-gastos').textContent    = clp(totalGas);
+  $('kpi-pendientes').textContent= pendientes;
+
+  // Meta
+  const meta = state.config.meta || 150000;
+  const avance = Math.min(totalVen / meta, 1);
+  $('meta-bar').style.width  = (avance * 100) + '%';
+  $('meta-pct').textContent  = Math.round(avance * 100) + '%';
+  $('meta-actual').textContent = clp(totalVen) + ' logrado';
+  $('meta-val').textContent    = clp(meta);
+  $('meta-input').value = meta;
+
+  // Recetas en dashboard
+  const rl = $('dash-recetas-list');
+  rl.innerHTML = '';
+  if (!state.recetas.length) {
+    rl.innerHTML = '<div class="empty"><p>Sin recetas aún.</p></div>';
+  } else {
+    state.recetas.forEach(r => {
+      const c = calcularCostoReceta(r);
+      const mc = margenClass(c.margen, state.config.margen);
+      const icon = mc==='margen-ok' ? '✅' : mc==='margen-warn' ? '⚠️' : '🔴';
+      rl.innerHTML += `
+        <div class="list-item">
+          <div class="item-info">
+            <div class="item-title">${r.nombre}</div>
+            <div class="item-sub">Costo: ${clp(c.total)} · Min: ${clp(c.precioMin)}</div>
+          </div>
+          <div class="item-right">
+            <div class="badge ${mc}">${icon} ${pct(c.margen)}</div>
+            <div class="item-fecha">${r.precio > 0 ? 'Venta: ' + clp(r.precio) : 'Sin precio'}</div>
+          </div>
+        </div>`;
+    });
+  }
+
+  // Últimas ventas
+  const dvl = $('dash-ventas-list');
+  const ultimas = [...state.ventas].reverse().slice(0, 5);
+  if (!ultimas.length) {
+    dvl.innerHTML = '<div class="empty"><div class="empty-icon">💵</div><p>Sin ventas este mes.</p></div>';
+  } else {
+    dvl.innerHTML = '<div class="card"><div class="card-body" style="padding:8px 0 0">' +
+      ultimas.map(v => `
+        <div class="list-item">
+          <div class="item-info">
+            <div class="item-title">${v.cliente}</div>
+            <div class="item-sub">${v.producto} · x${v.cantidad}</div>
+          </div>
+          <div class="item-right">
+            <div class="item-monto">${clp(v.cantidad * v.precio)}</div>
+            <div class="item-fecha">${v.fecha.split('-').reverse().join('/')}</div>
+          </div>
+        </div>`).join('') + '</div></div>';
+  }
+}
+
+// ══════════════════════════════════════════
+// RENDER RECETAS
+// ══════════════════════════════════════════
+function renderRecetas() {
+  const rl = $('recetas-list');
+  const em = $('recetas-empty');
+  if (!state.recetas.length) { rl.innerHTML=''; em.style.display='block'; return; }
+  em.style.display = 'none';
+
+  rl.innerHTML = state.recetas.map(r => {
+    const c = calcularCostoReceta(r);
+    const mc = margenClass(c.margen, state.config.margen);
+    const ings = r.ings.map(ri => {
+      const ing = state.ingredientes.find(i => i.id === ri.ingId);
+      if (!ing) return '';
+      let cantNorm = ri.cantidad;
+      if (ing.unidad==='Kg' && (ri.unidad==='gr'||ri.unidad==='g')) cantNorm = ri.cantidad/1000;
+      if (ing.unidad==='Lt' && ri.unidad==='ml') cantNorm = ri.cantidad/1000;
+      const cost = costoUnitario(ing) * cantNorm;
+      return `<tr>
+        <td>${ing.nombre}</td>
+        <td>${ri.cantidad} ${ri.unidad}</td>
+        <td class="td-right">${clp(cost)}</td>
+      </tr>`;
+    }).join('');
+
+    return `
+    <div class="recipe-card">
+      <div class="recipe-header" onclick="toggleReceta(${r.id})">
+        <div>
+          <div class="recipe-name">${r.nombre}</div>
+          <div class="recipe-porciones">${r.porciones} · ${r.tiempo}h cocina</div>
+        </div>
+        <div class="recipe-margen ${mc}">${pct(c.margen)}</div>
+      </div>
+      <div class="recipe-body" id="rb-${r.id}">
+        <table class="ing-table">
+          <thead><tr><th>Ingrediente</th><th>Cantidad</th><th>Costo</th></tr></thead>
+          <tbody>${ings}</tbody>
+        </table>
+        <div class="costo-box">
+          <div class="costo-row"><span>Ingredientes</span><span>${clp(c.costoIng)}</span></div>
+          <div class="costo-row"><span>Mano de obra (${r.tiempo}h × ${clp(state.config.hora)})</span><span>${clp(c.costoMO)}</span></div>
+          <div class="costo-row"><span>Energía</span><span>${clp(c.costoEn)}</span></div>
+          <div class="costo-row total"><span>Costo total</span><span>${clp(c.total)}</span></div>
+          <div class="costo-row precio"><span>Precio mínimo sugerido</span><span>${clp(c.precioMin)}</span></div>
+          <div class="costo-row"><span>Precio de venta real</span><span>${r.precio > 0 ? clp(r.precio) : '—'}</span></div>
+          <div class="costo-row margen-row"><span>Utilidad por venta</span><span>${clp(c.util)}</span></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-secondary btn-sm" onclick="editarReceta(${r.id})">✏️ Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="eliminarReceta(${r.id})">Eliminar</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleReceta(id) {
+  const b = $('rb-' + id);
+  b.classList.toggle('open');
+}
+
+// ══════════════════════════════════════════
+// RENDER VENTAS
+// ══════════════════════════════════════════
+function renderVentas() {
+  const venMes = state.ventas.filter(v => esMesActual(v.fecha));
+  const total  = venMes.reduce((s,v) => s + v.cantidad * v.precio, 0);
+  $('v-total-mes').textContent = clp(total);
+  $('v-count-mes').textContent = venMes.length;
+
+  const vl = $('ventas-list');
+  const todas = [...state.ventas].reverse();
+  if (!todas.length) {
+    vl.innerHTML='<div class="empty"><div class="empty-icon">💵</div><p>Sin ventas registradas.<br>¡Registra tu primera venta!</p></div>';
+    return;
+  }
+  vl.innerHTML = '<div class="card"><div class="card-body" style="padding:8px 0 0">' +
+    todas.map(v => `
+      <div class="list-item">
+        <div class="item-info">
+          <div class="item-title">${v.cliente}</div>
+          <div class="item-sub">${v.producto} · x${v.cantidad} · ${v.pago}</div>
+        </div>
+        <div class="item-right">
+          <div class="item-monto">${clp(v.cantidad * v.precio)}</div>
+          <div class="item-fecha">${v.fecha.split('-').reverse().join('/')}</div>
+        </div>
+      </div>`).join('') + '</div></div>';
+}
+
+// ══════════════════════════════════════════
+// RENDER GASTOS
+// ══════════════════════════════════════════
+function renderGastos() {
+  const gasMes = state.gastos.filter(g => esMesActual(g.fecha));
+  const total  = gasMes.reduce((s,g) => s + g.monto, 0);
+  $('g-total-mes').textContent = clp(total);
+  $('g-count-mes').textContent = gasMes.length;
+
+  // Por categoría
+  const cats = {};
+  gasMes.forEach(g => { cats[g.cat] = (cats[g.cat]||0) + g.monto; });
+  const gc = $('gastos-cats');
+  gc.innerHTML = Object.entries(cats).length
+    ? Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([cat,monto]) => `
+        <div class="list-item">
+          <div class="item-info"><div class="item-title">${cat}</div></div>
+          <div class="item-right"><div class="item-monto gasto">${clp(monto)}</div><div class="item-fecha">${total > 0 ? Math.round(monto/total*100) + '%' : '0%'}</div></div>
+        </div>`).join('')
+    : '<div style="padding:14px;text-align:center;color:var(--suave);font-size:13px">Sin gastos este mes</div>';
+
+  const gl = $('gastos-list');
+  const todos = [...state.gastos].reverse();
+  if (!todos.length) {
+    gl.innerHTML='<div class="empty"><div class="empty-icon">🛒</div><p>Sin gastos registrados.</p></div>';
+    return;
+  }
+  gl.innerHTML = '<div class="section-title">Todos los gastos</div><div class="card"><div class="card-body" style="padding:8px 0 0">' +
+    todos.map(g => `
+      <div class="list-item">
+        <div class="item-info">
+          <div class="item-title">${g.desc}</div>
+          <div class="item-sub"><span class="tag">${g.cat}</span></div>
+        </div>
+        <div class="item-right">
+          <div class="item-monto gasto">${clp(g.monto)}</div>
+          <div class="item-fecha">${g.fecha.split('-').reverse().join('/')}</div>
+        </div>
+      </div>`).join('') + '</div></div>';
+}
+
+// ══════════════════════════════════════════
+// RENDER PEDIDOS
+// ══════════════════════════════════════════
+function renderPedidos() {
+  const pend = state.pedidos.filter(p => p.estado==='Pendiente'||p.estado==='En preparación');
+  $('p-pendientes').textContent = pend.length;
+  $('p-por-cobrar').textContent = clp(pend.reduce((s,p)=>s+p.monto,0));
+
+  const pl = $('pedidos-list');
+  if (!state.pedidos.length) {
+    pl.innerHTML='<div class="empty"><div class="empty-icon">📋</div><p>Sin pedidos registrados.</p></div>';
+    return;
+  }
+
+  const orden = ['Pendiente','En preparación','Listo','Entregado','Cancelado'];
+  const sorted = [...state.pedidos].sort((a,b) => orden.indexOf(a.estado)-orden.indexOf(b.estado));
+
+  pl.innerHTML = sorted.map(p => `
+    <div class="card" style="margin-bottom:10px">
+      <div class="card-body">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <div>
+            <div style="font-weight:700;font-size:15px">${p.cliente}</div>
+            <div style="font-size:12px;color:var(--suave)">${p.tel}</div>
+          </div>
+          <span class="badge badge-${p.estado.toLowerCase().replace(' ','-')}">${p.estado}</span>
+        </div>
+        <div style="font-size:14px;margin-bottom:6px">${p.producto}</div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--suave)">
+          <span>📅 Entrega: ${p.fechaEnt.split('-').reverse().join('/')}</span>
+          <span style="font-weight:700;color:var(--cafe);font-size:14px">${clp(p.monto)}</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+          ${['Pendiente','En preparación','Listo','Entregado'].map(e =>
+            `<button class="btn btn-secondary btn-sm" style="font-size:11px;padding:5px 8px" onclick="cambiarEstadoPedido(${p.id},'${e}')">${e}</button>`
+          ).join('')}
+          <button class="btn btn-danger btn-sm" style="font-size:11px;padding:5px 8px" onclick="eliminarPedido(${p.id})">🗑</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+// RENDER INGREDIENTES
+// ══════════════════════════════════════════
+function renderIngredientes() {
+  const il = $('ing-list');
+  if (!state.ingredientes.length) {
+    il.innerHTML='<div class="empty"><div class="empty-icon">🥚</div><p>Sin ingredientes.</p></div>';
+    return;
+  }
+  il.innerHTML = '<div class="card"><div class="card-body" style="padding:8px 0 0">' +
+    state.ingredientes.map(ing => {
+      const cu = costoUnitario(ing);
+      return `
+        <div class="list-item">
+          <div class="item-info">
+            <div class="item-title">${ing.nombre}</div>
+            <div class="item-sub">${ing.cant} ${ing.unidad} = ${clp(ing.precio)}</div>
+          </div>
+          <div class="item-right">
+            <div class="item-monto">${clp(cu)} / ${ing.unidad}</div>
+            <button class="btn btn-danger btn-sm" style="margin-top:4px;font-size:11px" onclick="eliminarIngrediente(${ing.id})">Eliminar</button>
+          </div>
+        </div>`;
+    }).join('') + '</div></div>';
+}
+
+function renderAll() {
+  renderDashboard();
+  renderRecetas();
+  renderVentas();
+  renderGastos();
+  renderPedidos();
+  renderIngredientes();
+}
+
+// ══════════════════════════════════════════
+// CONFIGURACIÓN
+// ══════════════════════════════════════════
+function guardarConfig() {
+  state.config.hora    = parseFloat($('cfg-hora').value)   || 5000;
+  state.config.margen  = parseFloat($('cfg-margen').value) || 60;
+  state.config.energia = parseFloat($('cfg-energia').value)|| 500;
+  renderRecetas();
+  renderDashboard();
+  guardarEstado();
+  toast('⚙️ Parámetros actualizados');
+}
+
+function setMeta() {
+  state.config.meta = parseFloat($('meta-input').value) || 150000;
+  renderDashboard();
+  guardarEstado();
+  toast('🎯 Meta guardada');
+}
+
+// ══════════════════════════════════════════
+// INGREDIENTES
+// ══════════════════════════════════════════
+function abrirModalIngrediente() {
+  ['ig-nombre','ig-cant','ig-precio'].forEach(id => $(id).value='');
+  $('ig-unidad').value = 'Kg';
+  $('ig-costo-unit').textContent = '$0';
+  abrirModal('modal-ingrediente');
+}
+
+['ig-cant','ig-precio'].forEach(id => {
+  document.addEventListener('DOMContentLoaded', () => {});
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id==='ig-cant'||e.target.id==='ig-precio') {
+    const cant = parseFloat($('ig-cant').value)||0;
+    const precio = parseFloat($('ig-precio').value)||0;
+    $('ig-costo-unit').textContent = cant>0 ? clp(precio/cant) : '$0';
+  }
+});
+
+function guardarIngrediente() {
+  const nombre = $('ig-nombre').value.trim();
+  if (!nombre) { toast('⚠️ Ingresa el nombre'); return; }
+  state.ingredientes.push({
+    id: state.nextId.ing++,
+    nombre,
+    unidad: $('ig-unidad').value,
+    cant: parseFloat($('ig-cant').value)||1,
+    precio: parseFloat($('ig-precio').value)||0,
+  });
+  cerrarModal('modal-ingrediente');
+  renderIngredientes();
+  actualizarSelectsIngredientes();
+  guardarEstado();
+  toast('✅ Ingrediente guardado');
+}
+
+function eliminarIngrediente(id) {
+  state.ingredientes = state.ingredientes.filter(i => i.id !== id);
+  renderIngredientes();
+  guardarEstado();
+  toast('🗑 Ingrediente eliminado');
+}
+
+// ══════════════════════════════════════════
+// RECETAS
+// ══════════════════════════════════════════
+function abrirModalReceta() {
+  editingRecetaId = null;
+  ingRecetaTemp = [];
+  $('modal-receta-titulo').textContent = 'Nueva Receta';
+  ['r-nombre','r-porciones','r-tiempo','r-precio'].forEach(id => $(id).value='');
+  renderIngRecetaTemp();
+  abrirModal('modal-receta');
+}
+
+function editarReceta(id) {
+  const r = state.recetas.find(x => x.id===id);
+  if (!r) return;
+  editingRecetaId = id;
+  ingRecetaTemp = r.ings.map(i => ({...i}));
+  $('modal-receta-titulo').textContent = 'Editar Receta';
+  $('r-nombre').value    = r.nombre;
+  $('r-porciones').value = r.porciones;
+  $('r-tiempo').value    = r.tiempo;
+  $('r-precio').value    = r.precio;
+  renderIngRecetaTemp();
+  abrirModal('modal-receta');
+}
+
+function agregarIngReceta() {
+  ingRecetaTemp.push({ ingId: state.ingredientes[0]?.id||0, cantidad:100, unidad:'gr' });
+  renderIngRecetaTemp();
+}
+
+function renderIngRecetaTemp() {
+  const cont = $('r-ings-list');
+  if (!ingRecetaTemp.length) {
+    cont.innerHTML = '<p style="font-size:13px;color:var(--suave);margin-bottom:8px">Sin ingredientes aún. Agrega los que necesitas.</p>';
+    return;
+  }
+  cont.innerHTML = ingRecetaTemp.map((ri,idx) => `
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;margin-bottom:8px;align-items:end">
+      <div>
+        <label style="font-size:11px;color:var(--suave);font-weight:600">Ingrediente</label>
+        <select onchange="ingRecetaTemp[${idx}].ingId=parseInt(this.value)" style="width:100%;padding:9px 8px;border:1.5px solid var(--borde);border-radius:8px;font-family:inherit;font-size:13px">
+          ${state.ingredientes.map(i => `<option value="${i.id}" ${i.id===ri.ingId?'selected':''}>${i.nombre}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px;color:var(--suave);font-weight:600">Cantidad</label>
+        <input type="number" value="${ri.cantidad}" style="width:100%;padding:9px 8px;border:1.5px solid var(--borde);border-radius:8px;font-size:13px"
+          onchange="ingRecetaTemp[${idx}].cantidad=parseFloat(this.value)||0">
+      </div>
+      <div>
+        <label style="font-size:11px;color:var(--suave);font-weight:600">Unidad</label>
+        <select onchange="ingRecetaTemp[${idx}].unidad=this.value" style="width:100%;padding:9px 8px;border:1.5px solid var(--borde);border-radius:8px;font-family:inherit;font-size:13px">
+          ${['gr','Kg','ml','Lt','un','cdta','cda','taza'].map(u=>`<option ${u===ri.unidad?'selected':''}>${u}</option>`).join('')}
+        </select>
+      </div>
+      <button onclick="ingRecetaTemp.splice(${idx},1);renderIngRecetaTemp()" style="padding:9px 10px;background:var(--rojo-bg);color:var(--rojo);border:none;border-radius:8px;cursor:pointer;font-size:14px;height:38px">✕</button>
+    </div>`).join('');
+}
+
+function guardarReceta() {
+  const nombre = $('r-nombre').value.trim();
+  if (!nombre) { toast('⚠️ Ingresa el nombre'); return; }
+  const data = {
+    nombre,
+    porciones: $('r-porciones').value || '—',
+    tiempo: parseFloat($('r-tiempo').value)||1,
+    precio: parseFloat($('r-precio').value)||0,
+    ings: ingRecetaTemp,
+  };
+  if (editingRecetaId) {
+    const idx = state.recetas.findIndex(r => r.id===editingRecetaId);
+    state.recetas[idx] = { ...state.recetas[idx], ...data };
+  } else {
+    state.recetas.push({ id: state.nextId.rec++, ...data });
+  }
+  cerrarModal('modal-receta');
+  actualizarSelectsProductos();
+  renderRecetas();
+  renderDashboard();
+  guardarEstado();
+  toast('✅ Receta guardada');
+}
+
+function eliminarReceta(id) {
+  state.recetas = state.recetas.filter(r => r.id !== id);
+  renderRecetas();
+  guardarEstado();
+  toast('🗑 Receta eliminada');
+}
+
+// ══════════════════════════════════════════
+// VENTAS
+// ══════════════════════════════════════════
+function abrirModalVenta() {
+  $('vn-fecha').value    = new Date().toISOString().split('T')[0];
+  $('vn-cliente').value  = '';
+  $('vn-cantidad').value = 1;
+  $('vn-precio').value   = '';
+  actualizarSelectsProductos();
+  abrirModal('modal-venta');
+}
+
+function actualizarSelectsProductos() {
+  const sel = $('vn-producto');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Seleccionar...</option>' +
+    state.recetas.map(r => `<option value="${r.nombre}" ${r.nombre===cur?'selected':''}>${r.nombre}</option>`).join('') +
+    '<option value="Otro">Otro</option>';
+}
+
+function actualizarSelectsIngredientes() {
+  // Para uso en el modal de receta
+}
+
+function guardarVenta() {
+  const cliente  = $('vn-cliente').value.trim();
+  const producto = $('vn-producto').value;
+  const precio   = parseFloat($('vn-precio').value)||0;
+  if (!cliente||!producto||!precio) { toast('⚠️ Completa todos los campos'); return; }
+  state.ventas.push({
+    id: state.nextId.ven++,
+    fecha: $('vn-fecha').value,
+    cliente, producto,
+    cantidad: parseInt($('vn-cantidad').value)||1,
+    precio,
+    pago: $('vn-pago').value,
+  });
+  cerrarModal('modal-venta');
+  renderVentas();
+  renderDashboard();
+  guardarEstado();
+  toast('✅ Venta registrada');
+}
+
+// ══════════════════════════════════════════
+// GASTOS
+// ══════════════════════════════════════════
+function abrirModalGasto() {
+  $('gs-fecha').value = new Date().toISOString().split('T')[0];
+  $('gs-desc').value  = '';
+  $('gs-monto').value = '';
+  abrirModal('modal-gasto');
+}
+
+function guardarGasto() {
+  const desc  = $('gs-desc').value.trim();
+  const monto = parseFloat($('gs-monto').value)||0;
+  if (!desc||!monto) { toast('⚠️ Completa todos los campos'); return; }
+  state.gastos.push({
+    id: state.nextId.gas++,
+    fecha: $('gs-fecha').value,
+    desc, cat: $('gs-cat').value, monto,
+  });
+  cerrarModal('modal-gasto');
+  renderGastos();
+  renderDashboard();
+  guardarEstado();
+  toast('✅ Gasto registrado');
+}
+
+// ══════════════════════════════════════════
+// PEDIDOS
+// ══════════════════════════════════════════
+function abrirModalPedido() {
+  editingPedidoId = null;
+  $('modal-pedido-titulo').textContent = 'Nuevo Pedido';
+  ['pd-cliente','pd-tel','pd-producto','pd-monto'].forEach(id => $(id).value='');
+  const hoy = new Date().toISOString().split('T')[0];
+  $('pd-fecha-enc').value = hoy;
+  $('pd-fecha-ent').value = hoy;
+  $('pd-estado').value = 'Pendiente';
+  abrirModal('modal-pedido');
+}
+
+function guardarPedido() {
+  const cliente  = $('pd-cliente').value.trim();
+  const producto = $('pd-producto').value.trim();
+  if (!cliente||!producto) { toast('⚠️ Completa cliente y producto'); return; }
+  const data = {
+    cliente, tel: $('pd-tel').value,
+    producto, fechaEnc: $('pd-fecha-enc').value,
+    fechaEnt: $('pd-fecha-ent').value,
+    monto: parseFloat($('pd-monto').value)||0,
+    estado: $('pd-estado').value,
+  };
+  if (editingPedidoId) {
+    const idx = state.pedidos.findIndex(p => p.id===editingPedidoId);
+    state.pedidos[idx] = { ...state.pedidos[idx], ...data };
+  } else {
+    state.pedidos.push({ id: state.nextId.ped++, ...data });
+  }
+  cerrarModal('modal-pedido');
+  renderPedidos();
+  renderDashboard();
+  guardarEstado();
+  toast('✅ Pedido guardado');
+}
+
+function cambiarEstadoPedido(id, estado) {
+  const p = state.pedidos.find(x => x.id===id);
+  if (p) { p.estado = estado; renderPedidos(); renderDashboard(); guardarEstado(); toast('📋 Estado actualizado'); }
+}
+
+function eliminarPedido(id) {
+  state.pedidos = state.pedidos.filter(p => p.id !== id);
+  renderPedidos();
+  guardarEstado();
+  toast('🗑 Pedido eliminado');
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+async function init() {
+  document.body.style.opacity = '0.4';
+
+  cargarEstado();
+
+  const d = new Date();
+  $('fecha-hoy').textContent = d.toLocaleDateString('es-CL', { weekday:'long', day:'numeric', month:'long' });
+
+  // Config inputs
+  $('cfg-hora').value    = state.config.hora;
+  $('cfg-margen').value  = state.config.margen;
+  $('cfg-energia').value = state.config.energia;
+
+  actualizarSelectsProductos();
+  renderAll();
+
+  document.body.style.opacity = '1';
+}
+
+init();
+
+// ── REGISTRO SERVICE WORKER (PWA) ─────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(() => console.log('✅ Service Worker registrado'))
+      .catch(err => console.log('SW error:', err));
+  });
+}
+
+// ── BANNER INSTALACIÓN ────────────────────────────────
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Mostrar botón de instalar en topbar
+  const btn = document.getElementById('btn-instalar');
+  if (btn) btn.style.display = 'flex';
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  toast('✅ ¡App instalada correctamente!');
+});
+
+function instalarApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    const btn = document.getElementById('btn-instalar');
+    if (btn) btn.style.display = 'none';
+  });
+}
+</script>
+</body>
+</html>
